@@ -1,4 +1,4 @@
-// Version: 1.0.0
+// Version: 1.0.1
 // swift-tools-version: 6.3
 // The swift-tools-version declares the minimum version of Swift required to build this package.
 
@@ -34,6 +34,7 @@ let package = Package(
 				"Grammars/yaml.grammar", "Grammars/yaml.grammar-config",
 				"Grammars/zig.grammar", "Grammars/zig.grammar-config",
 				"Grammars/csharp.grammar", "Grammars/csharp.grammar-config",
+				"Grammars/bash.grammar", "Grammars/bash.grammar-config",
 			]
 		),
 		.executableTarget(
