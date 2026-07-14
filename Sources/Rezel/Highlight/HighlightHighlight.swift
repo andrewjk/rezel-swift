@@ -1,3 +1,17 @@
+import Foundation
+
+// Module-level lock guarding all shared mutable state in this file
+// (`_nextTagID`, `_nextModifierID`, and `Modifier.instances`). Recursive so
+// that `Modifier.get`, which calls itself (and `Tag.init`), can re-enter.
+private let hlSharedLock = NSRecursiveLock()
+
+@inline(__always)
+private func hlWithLock<R>(_ body: () -> R) -> R {
+	hlSharedLock.lock()
+	defer { hlSharedLock.unlock() }
+	return body()
+}
+
 private nonisolated(unsafe) var _nextTagID: Int = 0
 
 public class Tag: @unchecked Sendable, CustomStringConvertible {
@@ -16,8 +30,11 @@ public class Tag: @unchecked Sendable, CustomStringConvertible {
 	}
 
 	public init(name: String, set: [Tag], base: Tag?, modified: [Modifier]) {
-		id = _nextTagID
-		_nextTagID += 1
+		id = hlWithLock {
+			let v = _nextTagID
+			_nextTagID += 1
+			return v
+		}
 		self.name = name
 		self.set = set
 		self.base = base
@@ -37,8 +54,11 @@ public class Tag: @unchecked Sendable, CustomStringConvertible {
 		if let parent = parent, parent.base != nil {
 			fatalError("Can not derive from a modified tag")
 		}
-		let id = _nextTagID
-		_nextTagID += 1
+		let id = hlWithLock {
+			let v = _nextTagID
+			_nextTagID += 1
+			return v
+		}
 		var parentSet: [Tag] = []
 		if let parent = parent {
 			parentSet = parent.set
@@ -66,30 +86,35 @@ public class Modifier: @unchecked Sendable {
 	let name: String
 
 	init(name: String = "") {
-		id = _nextModifierID
-		_nextModifierID += 1
+		id = hlWithLock {
+			let v = _nextModifierID
+			_nextModifierID += 1
+			return v
+		}
 		self.name = name
 	}
 
 	public static func get(_ base: Tag, mods: [Modifier]) -> Tag {
 		if mods.isEmpty { return base }
-		if let exists = mods[0].instances.first(where: { $0.base === base && hlSameArray(mods, $0.modified) }) {
-			return exists
-		}
-		var set: [Tag] = []
-		let tag = Tag(name: base.name, set: set, base: base, modified: mods)
-		for m in mods {
-			m.instances.append(tag)
-		}
-		let configs = hlPowerSet(mods)
-		for parent in base.set {
-			if parent.modified.isEmpty {
-				for config in configs {
-					set.append(Modifier.get(parent, mods: config))
+		return hlWithLock {
+			if let exists = mods[0].instances.first(where: { $0.base === base && hlSameArray(mods, $0.modified) }) {
+				return exists
+			}
+			var set: [Tag] = []
+			let tag = Tag(name: base.name, set: set, base: base, modified: mods)
+			for m in mods {
+				m.instances.append(tag)
+			}
+			let configs = hlPowerSet(mods)
+			for parent in base.set {
+				if parent.modified.isEmpty {
+					for config in configs {
+						set.append(Modifier.get(parent, mods: config))
+					}
 				}
 			}
+			return Tag(name: base.name, set: set, base: base, modified: mods)
 		}
-		return Tag(name: base.name, set: set, base: base, modified: mods)
 	}
 }
 
@@ -157,7 +182,7 @@ public class HighlightRule: @unchecked Sendable {
 	public static let empty = HighlightRule(tags: [], mode: hlModeNormal, context: nil)
 }
 
-private nonisolated(unsafe) let _ruleNodeProp = NodeProp<HighlightRule>(
+private let _ruleNodeProp = NodeProp<HighlightRule>(
 	deserialize: { _ in HighlightRule.empty },
 	combine: { a, b in
 		var cur: HighlightRule?

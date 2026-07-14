@@ -145,7 +145,7 @@ private let pythonStringFlags: [String: Int] = [
 
 // MARK: - Context tracker
 
-nonisolated(unsafe) let pythonTrackIndent = ContextTracker(
+let pythonTrackIndent = ContextTracker(
 	start: pythonTopContext as Any,
 	shift: { context, term, stack, input in
 		guard let cx = context as? PythonContext else { return context }

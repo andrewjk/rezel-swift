@@ -92,7 +92,7 @@ func checkCover(_ covered: [CommonRange], from: Int, to: Int) -> Cover {
 	return .none
 }
 
-nonisolated(unsafe) let stoppedInner = NodeProp<Int>(perNode: true)
+let stoppedInner = NodeProp<Int>(perNode: true)
 
 class CoverInfo {
 	var ranges: [CommonRange]

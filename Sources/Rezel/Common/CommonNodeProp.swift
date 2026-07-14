@@ -1,3 +1,9 @@
+import Foundation
+
+// Module-level lock guarding `_nextPropID`. NodeProp creation is rare and the
+// critical section is non-recursive, so a dedicated lock is sufficient.
+private let _propIDLock = NSRecursiveLock()
+
 private nonisolated(unsafe) var _nextPropID: Int = 0
 
 public class NodePropBase: @unchecked Sendable {
@@ -6,14 +12,16 @@ public class NodePropBase: @unchecked Sendable {
 	public let combine: ((Any, Any) -> Any)?
 
 	init(perNode: Bool = false, combine: ((Any, Any) -> Any)? = nil) {
+		_propIDLock.lock()
 		id = _nextPropID
 		_nextPropID += 1
+		_propIDLock.unlock()
 		self.perNode = perNode
 		self.combine = combine
 	}
 }
 
-public final class NodeProp<T>: NodePropBase {
+public final class NodeProp<T>: NodePropBase, @unchecked Sendable {
 	public let deserialize: (String) -> T
 
 	public init(

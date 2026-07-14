@@ -217,7 +217,7 @@ private func yamlReadPlain(_ input: InputStream, scan: Bool, inFlow: Bool, inden
 
 // MARK: - Context Tracker
 
-private nonisolated(unsafe) let yamlIndentation: ContextTracker = {
+private let yamlIndentation: ContextTracker = {
 	let t = YamlParserData.termTable
 	let sequenceStartMark = t["sequenceStartMark"]!
 	let mapStartMark = t["mapStartMark"]!

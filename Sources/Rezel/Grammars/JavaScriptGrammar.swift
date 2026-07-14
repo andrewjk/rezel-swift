@@ -15,7 +15,7 @@ private let question = 63
 private let dot = 46
 private let bracketL = 91
 
-nonisolated(unsafe) let jsTrackNewline = ContextTracker(
+let jsTrackNewline = ContextTracker(
 	start: false as Any,
 	shift: { context, term, stack, _ in
 		let name = stack.parser.termNames?[term] ?? ""

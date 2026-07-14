@@ -271,7 +271,7 @@ private func makeContentTokenizer(_ tag: String, textToken: Int, endToken: Int) 
 
 // MARK: - Context Tracker
 
-private nonisolated(unsafe) let htmlElementContext = ContextTracker(
+private let htmlElementContext = ContextTracker(
 	start: Any?.none as Any,
 	shift: { context, term, stack, input in
 		let name = termName(stack, term)

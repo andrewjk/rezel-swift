@@ -65,7 +65,7 @@ private nonisolated(unsafe) let sassTopIndent = SassIndentLevel(parent: nil, dep
 
 // MARK: - Context tracker
 
-private nonisolated(unsafe) let sassTrackIndent = ContextTracker(
+private let sassTrackIndent = ContextTracker(
 	start: sassTopIndent as Any,
 	shift: { context, term, stack, input in
 		guard let cx = context as? SassIndentLevel else { return context }

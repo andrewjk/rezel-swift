@@ -122,7 +122,7 @@ private func makeScanToTokenizer(_ token: Int, end: String) -> TokenizerProtocol
 
 // MARK: - Context Tracker
 
-private nonisolated(unsafe) let xmlElementContext = ContextTracker(
+private let xmlElementContext = ContextTracker(
 	start: Any?.none as Any,
 	shift: { context, term, stack, input in
 		if xmlTermName(stack, term) == "StartTag" {

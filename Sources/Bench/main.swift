@@ -19,10 +19,10 @@ let jsonP = jsonParser
 
 // Warmup
 for _ in 0 ..< 5 {
-	jsP.parse(input: jsText)
-	jsonP.parse(input: jsonText)
-	jsP.parse(input: smallJs)
-	jsonP.parse(input: smallJson)
+	_ = jsP.parse(input: jsText)
+	_ = jsonP.parse(input: jsonText)
+	_ = jsP.parse(input: smallJs)
+	_ = jsonP.parse(input: smallJson)
 }
 
 let iters = 200
@@ -38,7 +38,7 @@ func bench(_ name: String, _ block: () -> Void) {
 	print("\(name): \(String(format: "%.1f", us)) us")
 }
 
-bench("ParseJsonSmall") { jsonP.parse(input: smallJson) }
-bench("ParseJsonMedium") { jsonP.parse(input: jsonText) }
-bench("ParseJsSmall") { jsP.parse(input: smallJs) }
-bench("ParseJsMedium") { jsP.parse(input: jsText) }
+bench("ParseJsonSmall") { _ = jsonP.parse(input: smallJson) }
+bench("ParseJsonMedium") { _ = jsonP.parse(input: jsonText) }
+bench("ParseJsSmall") { _ = jsP.parse(input: smallJs) }
+bench("ParseJsMedium") { _ = jsP.parse(input: jsText) }
